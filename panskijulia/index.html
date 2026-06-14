@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bergamo Bachelorette!</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #ffe4e1, #ffb6c1);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 90%;
+            width: 420px;
+        }
+        h1 { color: #d63384; font-size: 24px; margin-bottom: 5px; }
+        h2 { color: #888; font-size: 13px; font-weight: normal; margin-bottom: 25px; text-transform: uppercase; letter-spacing: 1px; }
+        .slideshow-container {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px auto;
+            position: relative;
+        }
+        .bride-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #ffb6c1;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            position: absolute;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+        .bride-photo.visible { opacity: 1; }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .tile-container { display: flex; flex-direction: column; gap: 15px; }
+        .tile {
+            color: white;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.1s;
+        }
+        .tile:active { transform: scale(0.97); }
+        .tile-wyzwania { background: linear-gradient(135deg, #ff007f, #ff52a2); }
+        .tile-kto { background: linear-gradient(135deg, #0077b6, #00b4d8); }
+        .tile-nigdy { background: linear-gradient(135deg, #560bad, #7209b7); }
+        .game-text {
+            font-size: 19px;
+            font-weight: bold;
+            min-height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        .btn-action {
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            border-radius: 50px;
+            width: 100%;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .btn-back {
+            background: none;
+            border: 2px solid #888;
+            color: #666;
+            padding: 10px;
+            font-size: 14px;
+            border-radius: 50px;
+            width: 100%;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div id="photo-header" class="slideshow-container">
+        <img src="foto1.jpg" alt="Panna Młoda 1" class="bride-photo visible">
+        <img src="foto2.jpg" alt="Panna Młoda 2" class="bride-photo">
+        <img src="foto3.jpg" alt="Panna Młoda 3" class="bride-photo">
+    </div>
+    <div id="menu-screen" class="screen active">
+        <h1>🌸 Bergamo Party App 🌸</h1>
+        <h2>Wybierz grę na wieczór:</h2>
+        <div class="tile-container">
+            <button class="tile tile-wyzwania" onclick="odpalGre('wyzwania')">🔥 Wyzwania i Zadania</button>
+            <button class="tile tile-kto" onclick="odpalGre('kto')">🔮 Kto najczęściej...</button>
+            <button class="tile tile-nigdy" onclick="odpalGre('nigdy')">🤫 Nigdy przenigdy...</button>
+        </div>
+    </div>
+    <div id="game-screen" class="screen">
+        <h1 id="game-title">Nazwa Gry</h1>
+        <h2 id="game-subtitle">Zasady</h2>
+        <div id="game-content" class="game-text">Kliknij przycisk poniżej, aby wylosować!</div>
+        <button id="action-btn" class="btn-action" onclick="losujKolejne()">🎲 Losuj kolejne</button>
+        <button class="btn-back" onclick="wrocToMenu()">⬅️ Powrót do Menu</button>
+    </div>
+</div>
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.bride-photo');
+    setInterval(() => {
+        if (slides.length > 0) {
+            slides[currentSlide].classList.remove('visible');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('visible');
+        }
+    }, 3000);
+
+    const bazaWyzwania = [
+        "👑 DLA PANNY MŁODEJ: Udaj, że dzwonisz do włoskiej recepcji i zamów lód do pokoju przy użyciu wyłącznie rąk i udawanego włoskiego akcentu.",
+        "🇮🇹 ITALIAN VIBES: Każda dziewczyna musi wymienić jedno włoskie słowo. Kto się powtórzy lub zatnie na dłużej niż 3 sekundy pije łyka!",
+        "📸 FOTO WYZWANIE: Zróbcie sobie wspólne łóżkowe selfie (cała dziewiątka na jednym łóżku). Każda robi inną, śmieszną minę!",
+        "🍹 APEROL TIME: Piją wszystkie dziewczyny, które już nie mogą się doczekać prawdziwego włoskiego Aperola!",
+        "💃 HOTELOWY DANCE: Panna Młoda pokazuje prosty ruch taneczny, a reszta dziewczyn musi go idealnie odtworzyć.",
+        "🍕 GASTRONOMIA: Kto z grupy potrafi wymienić najwięcej składników prawdziwej włoskiej pizzy w 10 sekund? Zaczyna osoba po prawej od Panny Młodej.",
+        "🥂 TOAST: Osoba, która wylosowała to zadanie, musi wznieść oficjalny toast za Pannę Młoda z obowiązkowym słowem 'Salute!'. Wszyscy piją!",
+        "🎭 WYZWANIE: Sparodiuj przez 20 sekund zachowanie Panny Młodej, kiedy jest zła lub zestresowana. Reszta ocenia podobieństwo!",
+        "💋 CAŁUSY: Panna Młoda musi zostawić ślad szminki na policzku dziewczyny siedzącej po jej lewej stronie. Chodzi tak do końca gry!",
+        "💬 WYBORY: Panna Młoda musi w 5 sekund odpowiedzieć na 3 szybkie pytania świadkowej. Za każde zacięcie – pije!",
+        "🤳 SZYBKI SMS: Wyślij do Pana Młodego SMS o treści: 'Zostaję w Bergamo na stałe, poznałam tu miłego Włocha'. Czekamy na jego reakcję!",
+        "💖 KOMPLEMENTY: Każda z 8 dziewczyn musi wymienić jedną rzecz, za którą najbardziej podziwia Pannę Młoda.",
+        "👜 INWENTARYZACJA: Pokaż 3 najbardziej absurdalne lub nietypowe rzeczy, jakie masz teraz w swojej torebce lub kosmetyczce.",
+        "🃏 PRAWDA CZY WYZWANIE: Panna Młoda zadaje Ci pytanie z serii 'wstydliwe sekrety'. Albo odpowiadasz szczerze przed całą grupą, albo pijesz karnego szota!",
+        "🎤 MINI-KARAOKE: Zaśpiewaj refren ulubionej piosenki Panny Młodej. Jeśli nie znasz tekstu – reszta grupy śpiewa, a Ty pijesz.",
+        "🎰 FINAŁ: Piją absolutnie wszystkie dziewczyny za to, żeby ten wieczór panieński w Bergamo był niezapomniany! Salute!",
+	"🍕 Zamów pizzę udając włoski akcent przez 30 sekund.",
+	"📸 Zrób najbardziej dramatyczne zdjęcie na balkonie hotelowym.",
+	"💃 Każda dziewczyna pokazuje swój popisowy ruch taneczny.",
+	"🥂 Wymyśl toast zawierający słowa: Bergamo, miłość i prosecco.",
+	"🎤 Zaśpiewaj refren pierwszej piosenki, która przyjdzie Ci do głowy.",
+	"😂 Opowiedz najzabawniejszą historię związaną z Panną Młodą.",
+	"👜 Pokaż najdziwniejszą rzecz, którą masz przy sobie.",
+	"💄 Zrób makijaż jedną ręką przez 30 sekund.",
+	"🤳 Nagraj grupowe boomerang-video.",
+	"👑 Panna Młoda wybiera osobę do wykonania 10 przysiadów.",
+	"🍹 Wymyśl nazwę autorskiego drinka dla Panny Młodej.",
+	"🇮🇹 Powiedz 5 włoskich słów w 10 sekund.",
+	"🎭 Odegraj scenę poznania przystojnego Włocha.",
+	"📱 Pokaż ostatnie emoji, którego użyłaś.",
+	"💋 Wyślij całusa do losowej osoby z grupy.",
+	"🎲 Zamień się miejscami z osobą po lewej.",
+	"🌸 Każda mówi jedno życzenie dla Panny Młodej.",
+	"🕺 Tańcz bez muzyki przez 20 sekund.",
+	"🤣 Udawaj influencerkę nagrywającą relację z Bergamo.",
+	"🍾 Wszyscy wznoszą toast i piją łyk!",
+
+    ];
+
+    const bazaKto = [
+        "🔮 Kto najczęściej wydaje za dużo pieniędzy na głupoty i zakupy?",
+        "🔮 Kto najszybciej zgubi się w urokliwych, wąskich uliczkach Citta Alta w Bergamo?",
+        "🔮 Kto najdłużej szykuje się do wyjścia z hotelu i blokuje łazienkę?",
+        "🔮 Kto podczas tego wyjazdu pierwszy pójdzie spać, a kto zamknie klub jako ostatni?",
+        "🔮 Kto najczęściej zapomina, gdzie zostawił swój telefon lub klucze do pokoju?",
+        "🔮 Kto jako pierwszy z całej grupy zrobi sobie tatuaż (albo kolejny)?",
+        "🔮 Kto najszybciej poderwie Włocha, żeby wyprosić darmowe drinki dla całej dziewiątki?",
+        "🔮 Kto najczęściej wrzuca relacje na Instagrama lub TikToka podczas imprezy?",
+        "🔮 Kto ma największą tolerancję na alkohol z całej naszej grupy?",
+        "🔮 Kto ma dzisiaj na sobie najbardziej odważną stylizację?",
+        "🔮 Kto z obecnych dziewczyn ma największe szanse na kolejny ślub/zaręczyny?",
+        "🔮 Kto z całej grupy opowiada najbardziej przypałowe i żenujące żarty po alkoholu?",
+        "🔮 Kto najczęściej spóźnia się na umówione spotkania w Polsce?",
+        "🔮 Kto potrafi zrobić najlepszy makijaż w ekstremalnych, bojowych warunkach?",
+        "🔮 Kto z nas jako pierwszy panikuje, kiedy coś idzie niezgodnie z planem podróży?",
+        "🔮 Kto najchętniej zjadłby całą pizzę w pojedynkę o 3 nad ranem?",
+        "🔮 Kto potrafi najgłośniej i najbardziej zaraźliwie się śmiać?",
+	"🔮 Kto pierwszy zgubi okulary przeciwsłoneczne?",
+	"🔮 Kto najwięcej razy zrobi zdjęcie jedzenia?",
+	"🔮 Kto najchętniej przeprowadziłby się do Włoch?",
+	"🔮 Kto najdłużej śpi rano?",
+	"🔮 Kto ma największe szanse zaprzyjaźnić się z obsługą baru?",
+	"🔮 Kto zrobi dziś najwięcej selfie?",
+	"🔮 Kto zna najwięcej plotek?",
+	"🔮 Kto pierwszy zamówi deser?",
+	"🔮 Kto najlepiej negocjuje ceny?",
+	"🔮 Kto zgubi się mimo Google Maps?",
+	"🔮 Kto najczęściej mówi 'tylko jednego drinka'?",
+	"🔮 Kto najłatwiej wybucha śmiechem?",
+	"🔮 Kto najchętniej zatańczy na stole?",
+	"🔮 Kto ma najlepszy gust modowy?",
+	"🔮 Kto ma największą szansę wrócić z nowym hobby?",
+	"🔮 Kto najwięcej wydaje na kosmetyki?",
+	"🔮 Kto zrobi najlepsze zdjęcie z wyjazdu?",
+	"🔮 Kto najchętniej zostałaby przewodnikiem po Bergamo?",
+	"🔮 Kto pierwsza zaproponuje kolejny girls trip?",
+	"🔮 Kto ma największą szansę zgubić kartę do pokoju?",
+    ];
+
+    const bazaNigdy = [
+        "🤫 Nigdy przenigdy nie pisałam ani nie dzwoniłam do swojego eks po alkoholu.",
+        "🤫 Nigdy przenigdy nie szpiegowałam nikogo na Instagramie z fejk konta.",
+        "🤫 Nigdy przenigdy nie uciekłam z randki przed jej oficjalnym zakończeniem.",
+        "🤫 Nigdy przenigdy nie usunęłam zdjęcia z social mediów, bo miało za mało lajków.",
+        "🤫 Nigdy przenigdy nie skłamałam, że źle się czuję, żeby tylko nie wyjść z domu do ludzi.",
+        "🤫 Nigdy przenigdy nie zasnęłam w klubie na imprezie lub w toalecie.",
+        "🤫 Nigdy przenigdy nie podglądałam wiadomości w telefonie mojego partnera.",
+        "🤫 Nigdy przenigdy nie dostałam mandatu za szybką jazdę lub złe parkowanie.",
+        "🤫 Nigdy przenigdy nie żałowałam fryzury zaraz po wyjściu od fryzjera.",
+        "🤫 Nigdy przenigdy nie zgubiłam się w obcym mieście tak, że musiałam prosić o pomoc.",
+        "🤫 Nigdy przenigdy nie kupiłam ubrania, założyłam je z metką, a potem oddałam do sklepu.",
+	"🤫 Nigdy przenigdy nie podrywałam kogoś tylko po to, żeby dostać darmowego drinka.",
+	"🤫 Nigdy przenigdy nie obgadałam szefa w wiadomości wysłanej przez pomyłkę... do tego samego szefa.",
+	"🤫 Nigdy przenigdy nie udawałam przed fryzjerem/kosmetyczką, że efekt końcowy bardzo mi się podoba, a w duchu płakałam.",
+	"🤫 Nigdy przenigdy nie zjadłam czegoś, co upadło na podłogę, stosując zasadę 5 sekund.",
+	"🤫 Nigdy przenigdy nie podglądałam, ile zarabiają moi znajomi lub obcy ludzie w internecie.",
+	"🤫 Nigdy przenigdy nie wysłałam ryzykownego zdjęcia (nudesa) do niewłaściwej osoby.",
+	"🤫 Nigdy przenigdy nie zamówiłam czegoś tylko dlatego, że wyglądało dobrze na Instagramie.",
+	"🤫 Nigdy przenigdy nie udawałam, że znam tekst piosenki.",
+	"🤫 Nigdy przenigdy nie zrobiłam ponad 50 zdjęć tej samej rzeczy.",
+	"🤫 Nigdy przenigdy nie zasnęłam w podróży w dziwnym miejscu.",
+	"🤫 Nigdy przenigdy nie zgubiłam walizki lub jej zawartości.",
+	"🤫 Nigdy przenigdy nie pomyliłam imienia chłopaka.",
+	"🤫 Nigdy przenigdy nie wydałam fortuny na spontaniczne zakupy.",
+	"🤫 Nigdy przenigdy nie płakałam ze śmiechu na imprezie.",
+	"🤫 Nigdy przenigdy nie skasowałam wiadomości i żałowałam tego.",
+	"🤫 Nigdy przenigdy nie udawałam ekspertki od tematu, o którym nic nie wiedziałam.",
+	"🤫 Nigdy przenigdy nie zrobiłam screenshota rozmowy, żeby wysłać go koleżance.",
+	"🤫 Nigdy przenigdy nie spóźniłam się na samolot lub pociąg.",
+	"🤫 Nigdy przenigdy nie kupiłam czegoś po północy pod wpływem impulsu.",
+	"🤫 Nigdy przenigdy nie śpiewałam do szczotki jak do mikrofonu.",
+	"🤫 Nigdy przenigdy nie ukrywałam zakupów przed partnerem.",
+	"🤫 Nigdy przenigdy nie zjadłam czyjegoś jedzenia bez pytania.",
+	"🤫 Nigdy przenigdy nie wysłałam wiadomości i natychmiast tego nie pożałowałam.",
+	"🤫 Nigdy przenigdy nie flirtowałam dla zabawy.",
+	"🤫 Nigdy przenigdy nie udawałam, że rozumiem zasady gry.",
+	"🤫 Nigdy przenigdy nie marzyłam o przeprowadzce do innego kraju.",
+    ];
+
+    let dostepneWyzwania = [...bazaWyzwania];
+    let dostepneKto = [...bazaKto];
+    let dostepneNigdy = [...bazaNigdy];
+    let aktualnyTryb = '';
+
+    function odpalGre(tryb) {
+        aktualnyTryb = tryb;
+        document.getElementById('menu-screen').classList.remove('active');
+        document.getElementById('game-screen').classList.add('active');
+        document.getElementById('photo-header').style.display = 'none';
+        
+        const btnAction = document.getElementById('action-btn');
+        document.getElementById('game-content').innerText = "Gotowe? Klikaj losowanie!";
+
+        if(tryb === 'wyzwania') {
+            document.getElementById('game-title').innerText = "🔥 Wyzwania i Zadania";
+            document.getElementById('game-subtitle').innerText = "Wykonaj zadanie lub pijesz!";
+            btnAction.style.background = "#d63384";
+        } else if(tryb === 'kto') {
+            document.getElementById('game-title').innerText = "🔮 Kto najczęściej...";
+            document.getElementById('game-subtitle').innerText = "Odliczamy 3..2..1 i wskazujemy palcem!";
+            btnAction.style.background = "#0077b6";
+        } else if(tryb === 'nigdy') {
+            document.getElementById('game-title').innerText = "🤫 Nigdy przenigdy...";
+            document.getElementById('game-subtitle').innerText = "Kto to zrobił - zagina palec i pije!";
+            btnAction.style.background = "#7209b7";
+        }
+    }
+
+    function wrocToMenu() {
+        document.getElementById('game-screen').classList.remove('active');
+        document.getElementById('menu-screen').classList.add('active');
+        document.getElementById('photo-header').style.display = 'block';
+    }
+
+    function losujKolejne() {
+        let listaDostepna = [];
+        if(aktualnyTryb === 'wyzwania') { listaDostepna = dostepneWyzwania; }
+        else if(aktualnyTryb === 'kto') { listaDostepna = dostepneKto; }
+        else if(aktualnyTryb === 'nigdy') { listaDostepna = dostepneNigdy; }
+
+        if (listaDostepna.length === 0) {
+            if(aktualnyTryb === 'wyzwania') { dostepneWyzwania = [...bazaWyzwania]; listaDostepna = dostepneWyzwania; }
+            else if(aktualnyTryb === 'kto') { dostepneKto = [...bazaKto]; listaDostepna = dostepneKto; }
+            else if(aktualnyTryb === 'nigdy') { dostepneNigdy = [...bazaNigdy]; listaDostepna = dostepneNigdy; }
+        }
+
+        const index = Math.floor(Math.random() * listaDostepna.length);
+        const wylosowanePytanie = listaDostepna[index];
+        listaDostepna.splice(index, 1);
+        document.getElementById('game-content').innerText = wylosowanePytanie;
+    }
+</script>
+</body>
+</html>
+
